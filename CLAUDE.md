@@ -47,6 +47,9 @@ covers the rules and the pitfalls.
   test checks).
 - **Exit status:** `exit()` goes through `vms_exit()` (`vms/vms_exit.c`); a `return` from
   `main` bypasses it, so `main` ends with `exit()` on VMS.
+- **`DECC$STDIO_CTX_EOL`** is enabled in `vms_crtl_init.c`: without it the CRTL writes each
+  unbuffered `putc`/`fputc`/small `fwrite` on stdout/stderr as its own record, so
+  `zstd -dc file.zst > out` gave one record per character.
 - **Smoke tests** compare files byte for byte with VSI Perl
   (`SYS$COMMON:[PERL-5_*]PERL_SETUP.COM`), or with a small C program (`SAME.C`) where there is no Perl
   (Alpha); DIFFERENCES compares records.

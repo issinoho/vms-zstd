@@ -33,13 +33,22 @@ them.
 and Alpha. IA64 stays on [v1.5.7-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.5.7-vms1)
 for now (its build node is unavailable); a 1.6.0 IA64 kit will follow.
 
+**Next: v1.6.0-vms2** (x86-64 and Alpha kits built, tested and install-checked; IA64 follows). The same code
+with one fix: `zstd -dc file.zst > file` (or `PIPE`, `DEFINE/USER SYS$OUTPUT`, a batch log) no longer
+writes the output one character per record. The C RTL writes each unbuffered `putc`/`fputc`/small
+`fwrite` on stdout and stderr as its own record; `vms_crtl_init.c` now sets `DECC$STDIO_CTX_EOL`, so it
+writes a record per line (a site can still override it with the logical name). Checked on x86-64 and
+Alpha: a text file decompressed with `-dc` to a file has the same 302 records as the original, and a binary
+file compressed with `-c` and decompressed with `-dc` to files, and with `-c`/`-d` to normal files,
+has the original's checksum.
+
 | | IA64 (OpenVMS V8.4-2L3, VSI C 7.4) | x86-64 (OpenVMS E9.2-4, VSI C 7.7) | Alpha (OpenVMS V8.4-2L2, VSI C 7.4) |
 |---|---|---|---|
 | zstd version of the newest kit | 1.5.7 (1.6.0 to follow) | **1.6.0** | **1.6.0** |
 | Builds (no warnings; informational messages only) | yes (1.5.7) | yes | yes |
 | Smoke test: upstream's golden files (golden-decompression frames decompress, golden-decompression-errors are errors, golden-compression inputs round-trip at -1, -3 and -19), text and binary round trips, `zstd -l`, a `/NAMES=UPPERCASE` program linking with `LIBZSTD.OLB`, error statuses | 10/10 (1.5.7) | 10/10 | 10/10 |
 | Kit install, smoke test on the installed kit, remove | clean (1.5.7) | clean | clean |
-| PCSI kit | [v1.5.7-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.5.7-vms1): `ISSINOHO-I64VMS-ZSTD-V0105-7E1-1.PCSI` (`V1.5-7E1`) | [v1.6.0-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms1): `ISSINOHO-X86VMS-ZSTD-V0106-0E1-1.PCSI` (`V1.6-0E1`) | [v1.6.0-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms1): `ISSINOHO-AXPVMS-ZSTD-V0106-0E1-1.PCSI` (`V1.6-0E1`) |
+| PCSI kit | [v1.5.7-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.5.7-vms1): `ISSINOHO-I64VMS-ZSTD-V0105-7E1-1.PCSI` (`V1.5-7E1`) | [v1.6.0-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms1): `ISSINOHO-X86VMS-ZSTD-V0106-0E1-1.PCSI` (`V1.6-0E1`); vms2: `ISSINOHO-X86VMS-ZSTD-V0106-0E2-1.PCSI` (`V1.6-0E2`) | [v1.6.0-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms1): `ISSINOHO-AXPVMS-ZSTD-V0106-0E1-1.PCSI` (`V1.6-0E1`); vms2: `ISSINOHO-AXPVMS-ZSTD-V0106-0E2-1.PCSI` (`V1.6-0E2`) |
 
 Alpha has no Perl, so its smoke test compares files with a small C program, `SAME.C`.
 
@@ -55,7 +64,7 @@ release's `SHA256SUMS`. A kit downloaded through a non-VMS system loses its reco
 restore that first, then install it:
 
 ```
-$ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-ZSTD-V0106-0E1-1.PCSI
+$ SET FILE/ATTRIBUTE=(RFM:FIX,LRL:8192,MRS:8192,RAT:NONE) ISSINOHO-*-ZSTD-V0106-0E2-1.PCSI
 $ PRODUCT INSTALL ZSTD /PRODUCER=ISSINOHO /SOURCE=dev:[dir]
 $ @ZSTD$ROOT:[000000]ZSTD$SETUP.COM
 $ zstd file.txt
