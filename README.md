@@ -29,12 +29,11 @@ them.
 
 ## Status
 
-**Released: [v1.6.0-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms1)** for x86-64
+**Released: [v1.6.0-vms2](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms2)** for x86-64
 and Alpha. IA64 stays on [v1.5.7-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.5.7-vms1)
 for now (its build node is unavailable); a 1.6.0 IA64 kit will follow.
 
-**Next: v1.6.0-vms2** (x86-64 and Alpha kits built, tested and install-checked; IA64 follows). The same code
-with one fix: `zstd -dc file.zst > file` (or `PIPE`, `DEFINE/USER SYS$OUTPUT`, a batch log) no longer
+**vms2** is the same code as vms1 with one fix: `zstd -dc file.zst > file` (or `PIPE`, `DEFINE/USER SYS$OUTPUT`, a batch log) no longer
 writes the output one character per record. The C RTL writes each unbuffered `putc`/`fputc`/small
 `fwrite` on stdout and stderr as its own record; `vms_crtl_init.c` now sets `DECC$STDIO_CTX_EOL`, so it
 writes a record per line (a site can still override it with the logical name). Checked on x86-64 and
@@ -48,7 +47,7 @@ has the original's checksum.
 | Builds (no warnings; informational messages only) | yes (1.5.7) | yes | yes |
 | Smoke test: upstream's golden files (golden-decompression frames decompress, golden-decompression-errors are errors, golden-compression inputs round-trip at -1, -3 and -19), text and binary round trips, `zstd -l`, a `/NAMES=UPPERCASE` program linking with `LIBZSTD.OLB`, error statuses | 10/10 (1.5.7) | 10/10 | 10/10 |
 | Kit install, smoke test on the installed kit, remove | clean (1.5.7) | clean | clean |
-| PCSI kit | [v1.5.7-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.5.7-vms1): `ISSINOHO-I64VMS-ZSTD-V0105-7E1-1.PCSI` (`V1.5-7E1`) | [v1.6.0-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms1): `ISSINOHO-X86VMS-ZSTD-V0106-0E1-1.PCSI` (`V1.6-0E1`); vms2: `ISSINOHO-X86VMS-ZSTD-V0106-0E2-1.PCSI` (`V1.6-0E2`) | [v1.6.0-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms1): `ISSINOHO-AXPVMS-ZSTD-V0106-0E1-1.PCSI` (`V1.6-0E1`); vms2: `ISSINOHO-AXPVMS-ZSTD-V0106-0E2-1.PCSI` (`V1.6-0E2`) |
+| PCSI kit | [v1.5.7-vms1](https://github.com/issinoho/vms-zstd/releases/tag/v1.5.7-vms1): `ISSINOHO-I64VMS-ZSTD-V0105-7E1-1.PCSI` (`V1.5-7E1`) | [v1.6.0-vms2](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms2): `ISSINOHO-X86VMS-ZSTD-V0106-0E2-1.PCSI` (`V1.6-0E2`) | [v1.6.0-vms2](https://github.com/issinoho/vms-zstd/releases/tag/v1.6.0-vms2): `ISSINOHO-AXPVMS-ZSTD-V0106-0E2-1.PCSI` (`V1.6-0E2`) |
 
 Alpha has no Perl, so its smoke test compares files with a small C program, `SAME.C`.
 
